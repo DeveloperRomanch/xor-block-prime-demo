@@ -1,0 +1,32 @@
+import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { defineConfig } from 'vite';
+
+const rootDir = fileURLToPath(new URL('.', import.meta.url));
+
+// GitHub Pages serves this site at /xor-block-prime-demo/.
+// GITHUB_ACTIONS is set by the Pages workflow. Local dev stays at /.
+const base = process.env.GITHUB_ACTIONS ? '/xor-block-prime-demo/' : '/';
+
+export default defineConfig({
+  base,
+  plugins: [react(), tailwindcss()],
+  resolve: {
+    alias: {
+      '@': path.resolve(rootDir, 'src'),
+    },
+  },
+  server: {
+    host: '0.0.0.0',
+    port: 4738,
+    strictPort: true,
+    allowedHosts: ['.trycloudflare.com'],
+  },
+  preview: {
+    host: '0.0.0.0',
+    port: 4738,
+    strictPort: true,
+  },
+});
