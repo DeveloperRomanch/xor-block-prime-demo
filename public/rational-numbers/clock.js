@@ -56,6 +56,10 @@ function draw(){
     const [x,y]=point(h,206)
     svg+='<text x="'+x+'" y="'+(y+13)+'" text-anchor="middle" font-size="38" font-weight="700" fill="#14372d">'+h+'</text>'
   }
+  // Fixed minute marks stay aligned even when the outer fraction scale changes.
+  for(let minute=0;minute<60;minute++){
+    svg+='<path transform="rotate('+minute*6+')" d="M0 -181V'+(minute%5?-177:-172)+'" stroke="#639581" stroke-width="'+(minute%5?1.5:3)+'"/>'
+  }
   function hour(value,color,name,offset=0){
     return '<g data-hand="'+name+'" transform="rotate('+value*30+')"><path d="M0 0 L'+offset+' -140" stroke="'+color+'" stroke-width="16" stroke-linecap="round"/></g>'
   }
@@ -64,8 +68,8 @@ function draw(){
     svg+=hour(a,blue,'start',overlap?-8:0)
     svg+=hour(b,red,'end',overlap?8:0)
   }else if(choosingEnd)svg+=hour(a,blue,'start')
-  // The minute hand uses the numbered dial, as in the paper (5 points at 5).
-  svg+='<g data-hand="minute" transform="rotate('+(valid?n*30:0)+')" fill="'+(valid?green:'#a5afa9')+'"><path d="M-5 0 L-4 -164 L-9 -164 L0 -183 L9 -164 L4 -164 L5 0Z"/></g>'
+  // The denominator uses the 60-minute scale. Five minutes points to 1.
+  svg+='<g data-hand="minute" transform="rotate('+(valid?n*6:0)+')" fill="'+(valid?green:'#a5afa9')+'"><path d="M-5 0 L-4 -164 L-9 -164 L0 -183 L9 -164 L4 -164 L5 0Z"/></g>'
   if(valid){
     if(count>0&&b-a<=12&&scale<=15){
       for(const k of [lo+1,hi-1]){
@@ -82,8 +86,9 @@ function draw(){
   $('dial').innerHTML=svg
   $('dial').setAttribute('aria-label',ends?'Start '+a+', end '+b+(valid?', denominator '+n:'')+(current!=null?', numerator '+current:''):'Clock face')
   $('readout').textContent=current!=null?$('a').value+' < '+current+'/'+n+' < '+$('b').value:ends?'From '+$('a').value+' to '+$('b').value:choosingEnd?'Choose the end hour':'Choose two endpoints'
-  $('laps').textContent=ends&&b>=12?'Completed laps at start: '+Math.floor(a/12)+' · at end: '+Math.floor(b/12)+(current!=null?' · now: '+Math.floor(current/n/12):''):valid?n+' ticks per hour · '+(n*12)+' per turn'+(n>12?' · green hand after '+Math.floor(n/12)+' turns':''):'Select two hours on the clock.'
-  $('handNote').textContent=current==null?'The second hand rests at 12 until you check a valid numerator or press Play.':'Minute hand: '+n+' · Second hand: tick '+current+' of the running count'
+  $('laps').textContent=ends&&b>=12?'Completed laps at start: '+Math.floor(a/12)+' · at end: '+Math.floor(b/12)+(current!=null?' · now: '+Math.floor(current/n/12):''):valid?n+' ticks per hour · '+(n*12)+' per turn':'Select two hours on the clock.'
+  const minuteNote=valid?'Green hand at '+n+(n===1?' minute':' minutes')+(n%5===0?' (pointing to '+n/5+')':'')+'. ':''
+  $('handNote').textContent=minuteNote+(current==null?'The second hand rests at 12 until you check a valid numerator or press Play.':'Orange hand at tick '+current+'.')
   $('back').disabled=!count||current===lo+1
   $('next').disabled=!count||current===hi-1
   $('play').disabled=!count
