@@ -1,30 +1,45 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Finding Rational Numbers Between Two Numbers · Romansh Sharma</title>
-<style>
-*{box-sizing:border-box}body{background:#f5f0e6;color:#192821;margin:0;font:18px/1.55 system-ui,sans-serif}
-main{max-width:960px;margin:auto;padding:clamp(24px,5vw,60px) 20px}
-h1,h2,h3,p{margin:0}h1,h2{font-family:Georgia,serif;line-height:1.08;letter-spacing:-.035em}
-h1{font-size:clamp(38px,6vw,68px);max-width:23ch;margin:14px 0 20px}h2{font-size:34px;margin-bottom:20px}
-a,.author{color:#10563f;font-weight:700}p{max-width:65ch}section{margin-top:42px}
-.paper{background:#09553e;color:white;padding:12px 20px;display:inline-block;text-decoration:none;border-radius:8px;margin:24px 16px 0 0}
-.paper:hover{background:#073b2b}article{display:grid;grid-template-columns:minmax(180px,1fr) 2fr;gap:14px;border-top:1px solid #c9c0ae;padding:20px 0}
-article a{display:block;font-size:16px;margin-top:6px}small{font-size:15px;color:#555b52}
-@media(max-width:620px){article{grid-template-columns:1fr;gap:5px}}
-</style><link rel="stylesheet" href="../projects.css"></head><body>
-<nav class="projects" aria-label="Projects and reading"><a href="../">XOR Blocks</a><a href="../decimal-bits/">Decimal Bits</a><a href="../rational-numbers/" aria-current="page">Rational Numbers</a><a href="../papers/llm-tool-calling.pdf">How LLMs Call Tools <small>PDF</small></a><a href="../papers/locks-primes-and-lotteries.pdf">Locks, Primes and Lotteries <small>PDF</small></a></nav>
+<title>The rational number clock · Romansh Sharma</title>
+<link rel="stylesheet" href="../projects.css"><link rel="stylesheet" href="clock.css"></head>
+<body>
+<nav class="projects" aria-label="Projects and reading"><a href="../">XOR Blocks</a><a href="../decimal-bits/">Decimal Bits</a><a href="../rational-numbers/" aria-current="page">Rational Numbers</a><a href="../read/?book=llm-tool-calling">How LLMs Call Tools</a><a href="../read/?book=locks-primes-and-lotteries">Locks, Primes and Lotteries</a></nav>
 <main>
-<p class="author">Mathematics · Romansh Sharma</p>
-<h1>Finding rational numbers between two numbers</h1>
-<p>How many fractions can you fit between 2 and 5? Infinitely many. Romansh Sharma uses circles and a clock face to show how familiar rules for fractions work.</p>
-<a class="paper" href="../papers/rational-numbers.pdf">Read the paper ↗</a><small>PDF · 8 pages</small>
-<section><h2>Three ways to see fractions</h2>
-<article><h3>Equal pieces</h3><div>Divide a circle into four equal pieces. Shade two of them and you can see why two quarters equal one half.<a href="../papers/rational-numbers.pdf#page=2">See the circles on page 2</a></div></article>
-<article><h3>The clock</h3><div>Count in fifths from 2 to 3. The endpoints become 10/5 and 15/5. The four ticks between them give 11/5, 12/5, 13/5 and 14/5.<a href="../papers/rational-numbers.pdf#page=3">Try the clock on page 3</a></div></article>
-<article><h3>The circle method</h3><div>Write 2 as 6/3 and 5 as 20/4. Add the numerators and the denominators separately. The resulting fraction, 26/7, lies between 2 and 5. Mathematicians call it the mediant.<a href="../papers/rational-numbers.pdf#page=6">Follow the example on page 6</a></div></article>
+<header><div class="row"><b>Rational numbers · Romansh Sharma</b><a href="../read/?book=rational-numbers">Read the full paper ↗</a></div>
+<h1>The rational number clock</h1>
+<p>Choose two numbers. How many fractions can you find between them using one denominator?</p></header>
+<div class="lab">
+<div class="face">
+<svg id="dial" viewBox="-310 -310 620 620" role="img" aria-label="Clock showing the chosen interval"></svg>
+<div id="readout"></div><div id="laps"></div>
+<div class="actions"><button id="back" aria-label="Previous fraction">‹ Previous</button><button id="play" class="green">▶ Play</button><button id="next">Next ›</button></div>
+</div>
+<section class="panel" aria-label="Clock controls">
+<div class="row"><h2>Try it yourself</h2><button class="link" id="reset">Reset</button></div>
+<label>Learning level<select id="level"><option value="7">Class 7 · Explore the formula</option><option value="4">Class 4 · Count ticks</option><option value="5">Class 5 · Change the scale</option></select></label>
+<p id="goal"></p><form id="test">
+<div class="pair"><label class="blue">Start · a<input id="a" value="7" maxlength="14"></label><label class="red">End · b<input id="b" value="10" maxlength="14"></label></div>
+<p id="hint"></p>
+<div class="pair"><label class="greenText">Denominator · n<input id="n" inputmode="numeric" value="5" maxlength="2"></label><label class="orange">Numerator · k<input id="k" inputmode="numeric" placeholder="Try 42" maxlength="5"></label></div>
+<button class="green wide">Check answer</button></form>
+<div id="result" role="status"></div>
+</section></div>
+<section class="below"><div class="row"><h2>Fractions you’ve found</h2><b id="progress"></b></div>
+<div id="found"></div><button id="all">Show all fractions</button><div id="list" hidden></div>
 </section>
-<section><h2>More reading</h2>
-<article><h3>AI tools</h3><div><a href="../papers/llm-tool-calling.pdf">How language models call tools in LangChain and LangGraph ↗</a>Follow a multiplication request from the model to a Python function and back. <small>PDF · 9 pages</small></div></article>
-<article><h3>Digital security</h3><div><a href="../papers/locks-primes-and-lotteries.pdf">Locks, Primes and Lotteries ↗</a>Shivi Sharma explores RSA, quantum computing and Bitcoin mining with worked examples. <small>PDF · 132 pages</small></div></article>
-</section></main></body></html>
+<section class="below" id="math"><h2>From the clock to the number line</h2><p>Each hour has <i>n</i> equal parts. Straighten the highlighted arc and the same ticks appear in order on a number line.</p>
+<div id="line"></div>
+<details><summary>How does the formula work?</summary>
+<p>Choose a positive whole number <i>n</i> so that <i>na</i> and <i>nb</i> are both whole numbers. Then choose an integer <i>k</i> strictly between them.</p>
+<div id="work"></div>
+<p>There are n(b − a) equal steps. Subtract one because the final step lands on the end number. Larger multiples of a valid denominator give more points, so there are infinitely many rational numbers in the interval.</p>
+<a href="../read/?book=rational-numbers&page=3">See the original clock diagram on page 3 ↗</a></details></section>
+<section class="below"><h2>Practice with the clock</h2><p>Pick a challenge to load its endpoints. Enter a denominator, then check a numerator.</p>
+<div id="tasks"></div><p id="challenge" role="status"></p></section>
+<section class="below"><h2>The circle method</h2><p>Imagine two circles cut into thirds and five circles cut into quarters. That gives 6 thirds and 20 quarters. Combine the piece counts and the two denominators separately to find the mediant.</p>
+<p class="equation">2 = 6/3 &lt; (6 + 20)/(3 + 4) = 26/7 &lt; 20/4 = 5</p>
+<p>The mediant lies between the endpoints. Ordinary fraction addition would give 7.</p>
+<a href="../read/?book=rational-numbers&page=6">Explore the circles on page 6 ↗</a></section>
+<footer class="below"><h2>Ideas for improvement?</h2><p>If you spot an error or have a suggestion, please contact <strong>Romanch Sharma</strong> at <a href="mailto:RomanchSharma@icloud.com">RomanchSharma@icloud.com</a>.</p><p>Meerut, Delhi, India</p></footer>
+</main><script src="clock.js"></script></body></html>

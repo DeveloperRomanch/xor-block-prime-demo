@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading room · Romansh Sharma</title>
+<link rel="stylesheet" href="../projects.css">
+<style>
+*{box-sizing:border-box}body{margin:0;font:17px/1.55 system-ui,sans-serif;color:#182f27;background:#f5f0e6}
+main{max-width:1160px;margin:auto;padding:24px 14px}
+h1{font:700 clamp(32px,5vw,54px)/1.1 Georgia,serif;margin:16px 0;letter-spacing:-.035em}
+a{color:#094f3b;font-weight:650;text-underline-offset:4px}
+header,form{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+form{position:sticky;top:0;background:#f5f0e6;border-block:1px solid #d4cbbc;padding:10px 0;justify-content:center;z-index:2}
+button,input{background:#fffdf6;font:inherit;font-size:16px;color:inherit;border:1px solid #b9b7a9;border-radius:8px;padding:7px 12px}
+button{cursor:pointer;font-weight:600}button:hover:enabled{background:#ffdf91}button:disabled{opacity:.4}
+input{width:72px;padding-inline:5px;text-align:center}
+#viewport{overflow:auto;background:#e1dacc;padding:10px 0}
+canvas{display:block;margin:auto;background:white;box-shadow:0 1px 6px #0002}
+#words{max-width:72ch;margin:auto;padding:16px;background:#fffcf6;white-space:pre-line;overflow-wrap:anywhere;font:20px/1.65 Georgia,serif}
+[hidden]{display:none}#status{margin:6px 0;color:#485a4f;font-size:14px}
+@media(max-width:620px){main{padding:14px 6px}form{gap:6px}button{padding:6px 9px}header{font-size:15px}}
+</style></head><body>
+<nav class="projects" aria-label="Projects and reading"><a href="../">XOR Blocks</a><a href="../decimal-bits/">Decimal Bits</a><a href="../rational-numbers/">Rational Numbers</a><a href="../read/?book=llm-tool-calling">How LLMs Call Tools</a><a href="../read/?book=locks-primes-and-lotteries">Locks, Primes and Lotteries</a></nav>
+<main><header><a href="../rational-numbers/">← Try the clock</a><a id="download" download>Download original PDF</a></header>
+<h1 id="title">Reading room</h1>
+<form id="tools"><button type="button" id="prev">‹ Prev</button><label>Page <input id="page" type="number" min="1" value="1" required></label> <span id="total"></span><button>Go</button><button type="button" id="next">Next ›</button>
+<button type="button" id="minus" aria-label="Zoom out">−</button><button type="button" id="fit">Fit width</button><button type="button" id="plus" aria-label="Zoom in">+</button><button type="button" id="mode">Text view</button></form>
+<p id="status" role="status">Loading the paper…</p><div id="viewport"></div><article id="words" hidden></article></main>
+<script type="module" src="reader.js"></script></body></html>
