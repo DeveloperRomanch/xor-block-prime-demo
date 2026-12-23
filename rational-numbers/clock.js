@@ -40,6 +40,9 @@ function point(t,r){
   const angle=t*Math.PI/6
   return [Math.sin(angle)*r,-Math.cos(angle)*r]
 }
+function tickAngle(tick, scale){
+  return (tick%(12*scale))*30/scale
+}
 function draw(){
   const {a,b,n,valid,ends,lo,hi,count}=model
   const scale=valid?n:5
@@ -50,7 +53,7 @@ function draw(){
   }
   for(let i=0;i<12*scale;i++){
     const hour=i%scale===0
-    svg+='<path transform="rotate('+30*i/scale+')" d="M0 -266V'+(hour?-237:-253)+'" stroke="'+(hour?'#133c34':'#59685d')+'" stroke-width="'+(hour?4:scale>24?1:2)+'"/>'
+    svg+='<path transform="rotate('+tickAngle(i,scale)+')" d="M0 -266V'+(hour?-237:-253)+'" stroke="'+(hour?'#133c34':'#59685d')+'" stroke-width="'+(hour?4:scale>24?1:2)+'"/>'
   }
   for(let h=1;h<=12;h++){
     const [x,y]=point(h,206)
@@ -78,17 +81,23 @@ function draw(){
       }
     }
   }
-  // A parked hand remains visible without validating an incorrect guess.
-  const second=current==null?0:current/n
+  // The pointer tip meets the same outer tick used to lay out the dial.
+  const secondAngle=current==null?0:tickAngle(current,n)
   const ink=current==null?'#858b89':orange
-  svg+='<g data-hand="second" transform="rotate('+second*30+')" stroke="'+ink+'" fill="'+ink+'"><path d="M0 45V-259" stroke-width="4"/><circle cy="43" r="7"/><circle cy="-258" r="7" stroke="#fff" stroke-width="2"/></g>'
+  const tip=current==null?'':'<path d="M-7 -250 L0 -266 L7 -250Z" stroke="none"/>'
+  svg+='<g data-hand="second" transform="rotate('+secondAngle+')" stroke="'+ink+'" fill="'+ink+'"><path d="M0 45V-250" stroke-width="4"/><circle cy="43" r="7"/>'+tip+'</g>'
   svg+='<circle r="14" fill="#173e34" stroke="#fffdf5" stroke-width="4"/><circle r="4" fill="#ffda75"/>'
   $('dial').innerHTML=svg
   $('dial').setAttribute('aria-label',ends?'Start '+a+', end '+b+(valid?', denominator '+n:'')+(current!=null?', numerator '+current:''):'Clock face')
   $('readout').textContent=current!=null?$('a').value+' < '+current+'/'+n+' < '+$('b').value:ends?'From '+$('a').value+' to '+$('b').value:choosingEnd?'Choose the end hour':'Choose two endpoints'
   $('laps').textContent=ends&&b>=12?'Completed laps at start: '+Math.floor(a/12)+' · at end: '+Math.floor(b/12)+(current!=null?' · now: '+Math.floor(current/n/12):''):valid?n+' ticks per hour · '+(n*12)+' per turn':'Select two hours on the clock.'
   const minuteNote=valid?'Green hand at '+n+(n===1?' minute':' minutes')+(n%5===0?' (pointing to '+n/5+')':'')+'. ':''
-  $('handNote').textContent=minuteNote+(current==null?'The second hand rests at 12 until you check a valid numerator or press Play.':'Orange hand at tick '+current+'.')
+  let secondNote='The second hand rests at 12 until you check a valid numerator or press Play.'
+  if(current!=null){
+    const hour=Math.floor(current/n), subdivision=current%n
+    secondNote='Orange hand at '+current+'/'+n+' ('+(subdivision?'subdivision '+subdivision+' of '+n+' after '+hour:'whole-number tick '+hour)+').'
+  }
+  $('handNote').textContent=minuteNote+secondNote
   $('back').disabled=!count||current===lo+1
   $('next').disabled=!count||current===hi-1
   $('play').disabled=!count
@@ -126,8 +135,9 @@ function fractionButton(i){
   return btn
 }
 function select(i){
+  const {valid,lo,hi,n,level}=model
+  if(!valid||!Number.isInteger(i)||i<=lo||i>=hi)return
   example=false
-  const {lo,hi,n,level}=model
   current=i
   $('k').value=i
   if(!found.has(i)){$('found').append(fractionButton(i));found.add(i)}
