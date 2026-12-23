@@ -166,3 +166,11 @@ Some rules keep a small list in their own file, such as the partners in the 3, 7
 ## Checks
 
 `npm test` checks the recorded steps, the pattern rules, the run search, and the notation. The same step check runs on the page.
+
+## Publishing from the repository root
+
+Edit app.html for the main page template and public/ for the articles and project pages.
+The repository root also contains the production build for branch-based Pages hosting.
+After a change, run `GITHUB_ACTIONS=true npm run build` and copy the contents
+of dist/ into the root. Commit the refreshed index.html, assets and static files together.
+The Actions workflow can still publish dist/ directly.
