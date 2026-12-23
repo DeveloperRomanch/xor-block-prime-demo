@@ -45,7 +45,20 @@ function prime(n){
 function check(){
  const raw=get('number').value.trim(), n=Number(raw)
  const valid=/^[0-9]+$/.test(raw)&&n<=1e9
- get('answer').textContent=valid?n.toLocaleString('en-US')+(n<2?' is neither prime nor composite':prime(n)?' is prime':' is composite'):'Enter a whole number in range.'
+ let result='Enter a whole number in range.'
+ if(valid){
+  const label=n.toLocaleString('en-US')
+  if(n<2){
+   result=label+' is neither prime nor composite'
+  }else{
+   const start=performance.now()
+   const isPrime=prime(n)
+   const elapsed=performance.now()-start
+   const duration=elapsed<=0?'below browser timer resolution':elapsed<0.01?'<0.01 ms':elapsed.toFixed(2)+' ms'
+   result=label+(isPrime?' is prime':' is composite')+' · Check time '+duration
+  }
+ }
+ get('answer').textContent=result
  get('bits').textContent=valid?n.toString(2)+' · '+n.toString(2).length+(n<2?' bit':' bits'):''
  get('detail').textContent=!valid?'Use decimal digits only.':candidates.has(n)?'In Remaining Candidates.':n>=3&&n<=4095&&n%2?'Removed from the candidate list.':'Outside the source table.'
 }
