@@ -11,9 +11,9 @@
 <main><h1>Decimal Bits</h1>
 <section id="check">
 <div><h2><label for="number" style="font:inherit">Is it prime?</label></h2>
-<p>Enter a whole number from 0 to 1,000,000,000.</p>
+<p>Enter a whole number from 0 to 2<sup>100</sup> − 1 (up to 100 bits).</p>
 <input id="number" inputmode="numeric" value="97" autocomplete="off">
-<details><summary>How the check works</summary><p>The browser tests divisibility up to the square root of the number. Any composite number has a divisor in that range greater than 1. This check runs independently of the research tables.</p></details></div>
+<details><summary>How the check works</summary><p>Through 1 billion, the browser checks divisibility up to the square root. For larger inputs it uses 32 rounds of the Miller–Rabin test. A failed round proves the number is composite. Passing every round gives a probable prime result. The check runs independently of the research tables.</p></details></div>
 <div id="result" role="status"><strong id="answer"></strong><span id="bits"></span><span id="detail"></span></div>
 </section>
 <section><h2>Explore the tables</h2>
@@ -42,25 +42,78 @@ function prime(n){
  for(let i=3;i*i<=n;i+=2)if(n%i===0)return false
  return true
 }
+const exactLimit=1_000_000_000n
+const maxInput=(1n<<100n)-1n
+
+function modPow(base, exponent, modulus){
+ let result=1n
+ while(exponent>0n){
+  if(exponent&1n)result=(result*base)%modulus
+  base=(base*base)%modulus
+  exponent>>=1n
+ }
+ return result
+}
+
+function probablePrime(n){
+ if(n%2n===0n)return false
+
+ // Write n − 1 as an odd number times a power of two.
+ const last=n-1n
+ let odd=last, shifts=0
+ while(odd%2n===0n){
+  odd>>=1n
+  shifts++
+ }
+
+ const words=new Uint32Array(4)
+ const range=n-3n
+ const mask=(1n<<BigInt(range.toString(2).length))-1n
+ for(let round=0;round<32;round++){
+  // Reject out-of-range draws to sample uniformly from 2 through n − 2.
+  let sample
+  do{
+   crypto.getRandomValues(words)
+   sample=0n
+   for(const word of words)sample=(sample<<32n)|BigInt(word)
+   sample&=mask
+  }while(sample>=range)
+
+  let value=modPow(sample+2n,odd,n)
+  if(value===1n)continue
+  for(let step=1;step<shifts&&value!==last;step++)value=(value*value)%n
+  if(value!==last)return false
+ }
+ return true
+}
+
 function check(){
- const raw=get('number').value.trim(), n=Number(raw)
- const valid=/^[0-9]+$/.test(raw)&&n<=1e9
+ const raw=get('number').value.trim()
+ const digits=/^[0-9]+$/.test(raw)
+ const decimal=raw.replace(/^0+(?=[0-9])/,'')
+ const n=digits&&decimal.length<=31?BigInt(decimal):null
+ const valid=n!==null&&n<=maxInput
  let result='Enter a whole number in range.'
  if(valid){
   const label=n.toLocaleString('en-US')
-  if(n<2){
+  if(n<2n){
    result=label+' is neither prime nor composite'
   }else{
+   const exact=n<=exactLimit
+   const value=exact?Number(n):n
+   const test=exact?prime:probablePrime
    const start=performance.now()
-   const isPrime=prime(n)
+   const isPrime=test(value)
    const elapsed=performance.now()-start
    const duration=elapsed<=0?'below browser timer resolution':elapsed<0.01?'<0.01 ms':elapsed.toFixed(2)+' ms'
-   result=label+(isPrime?' is prime':' is composite')+' · Check time '+duration
+   const verdict=isPrime?(exact?' is prime':' is a probable prime'):' is composite'
+   result=label+verdict+' · Check time '+duration
   }
  }
  get('answer').textContent=result
  get('bits').textContent=valid?n.toString(2)+' · '+n.toString(2).length+(n<2?' bit':' bits'):''
- get('detail').textContent=!valid?'Use decimal digits only.':candidates.has(n)?'In Remaining Candidates.':n>=3&&n<=4095&&n%2?'Removed from the candidate list.':'Outside the source table.'
+ const tableNumber=valid&&n<=4095n?Number(n):null
+ get('detail').textContent=!digits?'Use decimal digits only.':!valid?'Maximum input is 100 bits.':candidates.has(tableNumber)?'In Remaining Candidates.':tableNumber>=3&&tableNumber%2?'Removed from the candidate list.':'Outside the source table.'
 }
 const source=Array.from({length:2048},(_,i)=>i?2*i+1:2)
 for(let i=2;i<=12;i++)get('length').add(new Option(i+' bits',i))
