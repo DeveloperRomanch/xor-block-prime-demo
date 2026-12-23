@@ -1,0 +1,5 @@
+nav.projects{box-sizing:border-box;width:100%;max-width:none;margin:0;padding:14px max(16px,calc((100% - 1100px)/2));background:#083e30;display:flex;justify-content:flex-start;align-items:center;gap:10px 24px;flex-wrap:wrap;font:600 15px/1.45 system-ui,sans-serif;border:0}
+.projects a{color:#fffaf0;text-decoration:none;font-weight:600;padding:3px 0}
+.projects a[aria-current],.projects a:hover,.projects a:focus-visible{color:#ffdb71;text-decoration:underline;text-underline-offset:5px;outline-color:#ffdb71}
+.projects small{font-size:11px;color:#bbdfd0}
+@media(max-width:640px){nav.projects{gap:7px 13px;font-size:14px}}
