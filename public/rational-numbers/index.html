@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The rational number clock · Romansh Sharma</title>
+<link rel="icon" href="../favicon.svg"><title>The rational number clock · Romansh Sharma</title>
 <link rel="stylesheet" href="../projects.css"><link rel="stylesheet" href="clock.css"></head>
 <body>
 <nav class="projects" aria-label="Projects and reading"><a href="../">XOR Blocks</a><a href="../decimal-bits/">Decimal Bits</a><a href="../rational-numbers/" aria-current="page">Rational Numbers</a><a href="../read/?book=llm-tool-calling">How LLMs Call Tools</a><a href="../read/?book=locks-primes-and-lotteries">Locks, Primes and Lotteries</a></nav>
@@ -19,11 +19,12 @@
 <div class="row"><h2>Try it yourself</h2><button class="link" id="reset">Reset</button></div>
 <label>Learning level<select id="level"><option value="7">Class 7 · Explore the formula</option><option value="4">Class 4 · Count ticks</option><option value="5">Class 5 · Change the scale</option></select></label>
 <p id="goal"></p><form id="test">
-<div class="pair"><label class="blue">Start · a<input id="a" value="7" maxlength="14"></label><label class="red">End · b<input id="b" value="10" maxlength="14"></label></div>
+<div class="pair"><label class="blue">Start hour · a<input id="a" value="7" maxlength="14"></label><label class="red">End hour · b<input id="b" value="10" maxlength="14"></label></div>
 <p id="hint"></p>
-<div class="pair"><label class="greenText">Denominator · n<input id="n" inputmode="numeric" value="5" maxlength="2"></label><label class="orange">Numerator · k<input id="k" inputmode="numeric" placeholder="Try 42" maxlength="5"></label></div>
+<div class="pair"><label class="greenText">Minute hand · n<br><small>Denominator</small><input id="n" inputmode="numeric" value="5" maxlength="2"></label><label class="orange">Second hand · k<br><small>Numerator</small><input id="k" inputmode="numeric" placeholder="Try 42" maxlength="5"></label></div>
 <button class="green wide">Check answer</button></form>
 <div id="result" role="status"></div>
+<p id="handNote" style="font-size:15px;margin-top:10px"></p>
 </section></div>
 <section class="below"><div class="row"><h2>Fractions you’ve found</h2><b id="progress"></b></div>
 <div id="found"></div><button id="all">Show all fractions</button><div id="list" hidden></div>
@@ -42,4 +43,4 @@
 <p>The mediant lies between the endpoints. Ordinary fraction addition would give 7.</p>
 <a href="../read/?book=rational-numbers&page=6">Explore the circles on page 6 ↗</a></section>
 <footer class="below"><h2>Ideas for improvement?</h2><p>If you spot an error or have a suggestion, please contact <strong>Romanch Sharma</strong> at <a href="mailto:RomanchSharma@icloud.com">RomanchSharma@icloud.com</a>.</p><p>Meerut, Delhi, India</p></footer>
-</main><script src="clock.js"></script></body></html>
+</main><script src="clock.js?v=4"></script></body></html>

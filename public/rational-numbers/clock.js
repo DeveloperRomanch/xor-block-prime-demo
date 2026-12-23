@@ -56,15 +56,17 @@ function draw(){
     const [x,y]=point(h,206)
     svg+='<text x="'+x+'" y="'+(y+13)+'" text-anchor="middle" font-size="38" font-weight="700" fill="#14372d">'+h+'</text>'
   }
-  function hand(t,color,r,w,tip){
-    return '<g transform="rotate('+t*30+')" fill="'+color+'"><path d="M0 14 V-'+r+'" stroke="'+color+'" stroke-linecap="round" stroke-width="'+w+'"/><g transform="translate(0 -'+r+')">'+tip+'</g></g>'
+  function hour(value,color,name,offset=0){
+    return '<g data-hand="'+name+'" transform="rotate('+value*30+')"><path d="M0 0 L'+offset+' -140" stroke="'+color+'" stroke-width="16" stroke-linecap="round"/></g>'
   }
   if(ends){
-    svg+=hand(a,blue,161,15,'<circle r="11"/>')
-    svg+=hand(b,red,142,11,'<path d="M0 -19L-14 7H14Z"/>')
-  }
+    const overlap=(b-a)%12===0
+    svg+=hour(a,blue,'start',overlap?-8:0)
+    svg+=hour(b,red,'end',overlap?8:0)
+  }else if(choosingEnd)svg+=hour(a,blue,'start')
+  // The minute hand uses the numbered dial, as in the paper (5 points at 5).
+  svg+='<g data-hand="minute" transform="rotate('+(valid?n*30:0)+')" fill="'+(valid?green:'#a5afa9')+'"><path d="M-5 0 L-4 -164 L-9 -164 L0 -183 L9 -164 L4 -164 L5 0Z"/></g>'
   if(valid){
-    svg+=hand(n,green,115,7,'<rect x="-9" y="-9" width="18" height="18" rx="3"/>')
     if(count>0&&b-a<=12&&scale<=15){
       for(const k of [lo+1,hi-1]){
         const [x,y]=point(k/n,250)
@@ -72,12 +74,16 @@ function draw(){
       }
     }
   }
-  if(current!=null)svg+=hand(current/n,orange,258,4,'<circle r="9" stroke="#fff" stroke-width="2"/>')
+  // A parked hand remains visible without validating an incorrect guess.
+  const second=current==null?0:current/n
+  const ink=current==null?'#858b89':orange
+  svg+='<g data-hand="second" transform="rotate('+second*30+')" stroke="'+ink+'" fill="'+ink+'"><path d="M0 45V-259" stroke-width="4"/><circle cy="43" r="7"/><circle cy="-258" r="7" stroke="#fff" stroke-width="2"/></g>'
   svg+='<circle r="14" fill="#173e34" stroke="#fffdf5" stroke-width="4"/><circle r="4" fill="#ffda75"/>'
   $('dial').innerHTML=svg
   $('dial').setAttribute('aria-label',ends?'Start '+a+', end '+b+(valid?', denominator '+n:'')+(current!=null?', numerator '+current:''):'Clock face')
   $('readout').textContent=current!=null?$('a').value+' < '+current+'/'+n+' < '+$('b').value:ends?'From '+$('a').value+' to '+$('b').value:choosingEnd?'Choose the end hour':'Choose two endpoints'
   $('laps').textContent=ends&&b>=12?'Completed laps at start: '+Math.floor(a/12)+' · at end: '+Math.floor(b/12)+(current!=null?' · now: '+Math.floor(current/n/12):''):valid?n+' ticks per hour · '+(n*12)+' per turn'+(n>12?' · green hand after '+Math.floor(n/12)+' turns':''):'Select two hours on the clock.'
+  $('handNote').textContent=current==null?'The second hand rests at 12 until you check a valid numerator or press Play.':'Minute hand: '+n+' · Second hand: tick '+current+' of the running count'
   $('back').disabled=!count||current===lo+1
   $('next').disabled=!count||current===hi-1
   $('play').disabled=!count
@@ -115,6 +121,7 @@ function fractionButton(i){
   return btn
 }
 function select(i){
+  example=false
   const {lo,hi,n,level}=model
   current=i
   $('k').value=i
@@ -126,6 +133,7 @@ function select(i){
   progress();draw()
 }
 function resetModel(){
+  example=false
   stop();model=read();current=null;found.clear()
   const {valid,error,lo,hi,n,count,level}=model
   $('math').hidden=level!=='7'
@@ -166,7 +174,6 @@ $('dial').onclick=e=>{
   else{$('b').value=h<=Number($('a').value)?h+12:h;choosingEnd=false}
   resetModel()
   if(choosingEnd){
-    $('dial').insertAdjacentHTML('beforeend','<path d="M0 0V-161" stroke="'+blue+'" stroke-width="15" stroke-linecap="round" transform="rotate('+h*30+')"/>')
     message('Start at '+h,'Tap an end hour clockwise. Passing 12 adds a lap.')
   }
 }
@@ -176,7 +183,7 @@ $('back').onclick=()=>{stop();select(current==null?model.hi-1:current-1)}
 $('next').onclick=()=>{stop();select(current==null?model.lo+1:current+1)}
 $('play').onclick=()=>{
   if(timer){stop();return}
-  if(current==null||current===model.hi-1)select(model.lo+1)
+  if(example||current==null||current===model.hi-1)select(model.lo+1)
   if(current===model.hi-1)return
   $('play').textContent='Ⅱ Pause'
   timer=setInterval(()=>select(current+1),950)
@@ -196,4 +203,15 @@ for(const item of challenges){
   }
   $('tasks').append(button)
 }
-resetModel()
+function showExample(){
+  task=null
+  load('7','10','5')
+  select(42)
+  // Show the worked example without counting it as a learner discovery.
+  found.clear()
+  $('found').replaceChildren()
+  progress()
+  example=true
+}
+let example=false
+showExample()
